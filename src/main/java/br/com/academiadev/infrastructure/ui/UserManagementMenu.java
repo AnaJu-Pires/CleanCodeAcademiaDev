@@ -71,7 +71,7 @@ public class UserManagementMenu {
     }
 
     private void listStudents() {
-        ConsoleUtils.printHeader("List of Students");
+        ConsoleUtils.printTitle("List of Students");
         System.out.println("Total Students: " + listStudentsUseCase.execute().size() + "\n");
         if (listStudentsUseCase.execute().isEmpty()) {
             System.out.println("No students found.");
@@ -87,7 +87,7 @@ public class UserManagementMenu {
 
     private void changeStudentPlan() {
 
-        ConsoleUtils.printHeader("Change Student Subscription Plan");
+        ConsoleUtils.printTitle("Change Student Subscription Plan");
         ConsoleUtils.printCancelMessage();
         System.out.print("Enter student email: ");
         String email = scanner.nextLine();
@@ -108,7 +108,7 @@ public class UserManagementMenu {
     }
 
     private void searchStudent() {
-        ConsoleUtils.printHeader("Search Student");
+        ConsoleUtils.printTitle("Search Student");
         ConsoleUtils.printCancelMessage();
         System.out.print("Enter student email: ");
         String email = scanner.nextLine();
@@ -126,7 +126,7 @@ public class UserManagementMenu {
     }
 
     private void registerAdmin() {
-        ConsoleUtils.printHeader("Register New Admin");
+        ConsoleUtils.printTitle("Register New Admin");
         ConsoleUtils.printCancelMessage();
         System.out.print("Enter admin name: ");
         String name = scanner.nextLine();
@@ -145,7 +145,7 @@ public class UserManagementMenu {
     }
 
     private void listAdmins() {
-        ConsoleUtils.printHeader("List of Admins");
+        ConsoleUtils.printTitle("List of Admins");
         Iterable<Admin> admins = listAdminsUseCase.execute();
         int count = 0;
         for (Admin admin : admins) {

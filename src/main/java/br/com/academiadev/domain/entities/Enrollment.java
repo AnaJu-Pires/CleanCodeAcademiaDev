@@ -61,4 +61,10 @@ public class Enrollment {
     public LocalDateTime getEnrollmentDate() {
         return enrollmentDate;
     }
+
+    @Override
+    public String toString() {
+
+        return course.getTitle() + " (" + getProgressPercentage() + "%)";
+    }
 }
