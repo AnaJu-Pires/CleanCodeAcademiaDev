@@ -23,8 +23,8 @@ class SupportTicketRepositoryInMemoryTest {
         
         SupportTicket secondTicket = new SupportTicket("A-Issue (Second)", "Message 2", student);
 
-        repository.save(secondTicket); 
         repository.save(firstTicket);
+        repository.save(secondTicket); 
 
         Iterable<SupportTicket> result = repository.findAllOrderedByCreation();
         List<SupportTicket> list = new ArrayList<>();

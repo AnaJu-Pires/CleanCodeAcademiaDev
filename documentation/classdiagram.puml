@@ -1,0 +1,195 @@
+@startuml 'Class Diagram - Academia Dev'
+
+!theme plain
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "br.com.academiadev.domain" {
+    
+    package "enums" {
+        enum SubscriptionPlan {
+            BASIC
+            PREMIUM
+            - maxActiveCourses : int
+            + getMaxActiveCourses() : int
+        }
+        enum DifficultyLevel {
+            BEGINNER
+            INTERMEDIATE
+            ADVANCED
+        }
+        enum CourseStatus {
+            ACTIVE
+            INACTIVE
+        }
+    }
+
+    package "entities" {
+        abstract class User {
+            # name : String
+            # email : String
+            + getRole() : String
+        }
+        class Admin {
+            + getRole() : String
+        }
+        class Student {
+            - subscriptionPlan : SubscriptionPlan
+            - enrollments : List<Enrollment>
+            + enroll(course: Course) : Enrollment
+            + changeSubscriptionPlan(newPlan: SubscriptionPlan)
+            + getEnrollments() : List<Enrollment>
+            + isEnrolledIn(course: Course) : boolean
+        }
+        class Course {
+            - title : String
+            - durationHours : int
+            - status : CourseStatus
+            - difficultyLevel : DifficultyLevel
+            + inactivate()
+            + activate()
+            + isActive() : boolean
+        }
+        class Enrollment {
+            - watchedHours : int
+            - enrollmentDate : LocalDateTime
+            + addWatchedHours(hours: int)
+            + getProgressPercentage() : int
+            + isCompleted() : boolean
+        }
+        class SupportTicket {
+            - title : String
+            - message : String
+            - isResolved : boolean
+            - answer : String
+            - createdAt : LocalDateTime
+            + resolve(answer: String)
+        }
+    }
+}
+
+package "br.com.academiadev.application" {
+
+    package "repositories (Interfaces)" {
+        interface StudentRepository
+        interface CourseRepository
+        interface EnrollmentRepository
+        interface SupportTicketRepository
+        interface AdminRepository
+    }
+
+    package "usecases" {
+        
+        package "admins" {
+            class RegisterAdminUseCase
+            class ListAdminsUseCase
+            class SearchAdminUseCase
+        }
+
+        package "courses" {
+            class CreateCourseUseCase
+            class ListCoursesUseCase
+            class SearchCourseUseCase
+            class UpdateCourseUseCase
+            class InactivateCourseUseCase
+            class ActivateCourseUseCase
+        }
+
+        package "students" {
+            class RegisterStudentUseCase
+            class ListStudentsUseCase
+            class ChangeStudentPlanUseCase
+            class SearchStudentUseCase
+        }
+
+        package "enrollments" {
+            class CreateEnrollStudentUseCase {
+                + execute(email: String, courseTitle: String) : Enrollment
+            }
+            class ListStudentEnrollmentsUseCase
+            class UpdateEnrollProgressUseCase
+        }
+
+        package "supportTickets" {
+            class RegisterSupportTicketUseCase
+            class ListSupportTicketsUseCase
+            class ResolveSupportTicketUseCase
+        }
+
+        package "reports" {
+            class GenerateReportsUseCase
+        }
+    }
+}
+
+package "br.com.academiadev.infrastructure" {
+    package "persistence" {
+        class StudentRepositoryInMemory
+        class CourseRepositoryInMemory
+        class EnrollmentRepositoryInMemory
+        class SupportTicketRepositoryInMemory
+        class AdminRepositoryInMemory
+    }
+    package "ui" {
+        class MainMenu
+        class AdminMenu
+        class StudentMenu
+    }
+    package "utils" {
+        class CsvExporter
+    }
+}
+
+class Main
+class InitialData
+
+
+User <|-- Admin
+User <|-- Student
+Student --> SubscriptionPlan
+Course --> DifficultyLevel
+Course --> CourseStatus
+Student "1" *-- "0..*" Enrollment
+Enrollment "*" --> "1" Course
+SupportTicket "*" --> "1" User
+
+StudentRepository <|.. StudentRepositoryInMemory
+CourseRepository <|.. CourseRepositoryInMemory
+EnrollmentRepository <|.. EnrollmentRepositoryInMemory
+SupportTicketRepository <|.. SupportTicketRepositoryInMemory
+AdminRepository <|.. AdminRepositoryInMemory
+
+
+RegisterAdminUseCase --> AdminRepository
+ListAdminsUseCase --> AdminRepository
+SearchAdminUseCase --> AdminRepository
+
+CreateCourseUseCase --> CourseRepository
+ListCoursesUseCase --> CourseRepository
+SearchCourseUseCase --> CourseRepository
+UpdateCourseUseCase --> CourseRepository
+InactivateCourseUseCase --> CourseRepository
+ActivateCourseUseCase --> CourseRepository
+
+RegisterStudentUseCase --> StudentRepository
+ListStudentsUseCase --> StudentRepository
+ChangeStudentPlanUseCase --> StudentRepository
+SearchStudentUseCase --> StudentRepository
+
+CreateEnrollStudentUseCase --> EnrollmentRepository
+CreateEnrollStudentUseCase --> StudentRepository
+CreateEnrollStudentUseCase --> CourseRepository
+ListStudentEnrollmentsUseCase --> StudentRepository
+UpdateEnrollProgressUseCase --> EnrollmentRepository
+
+RegisterSupportTicketUseCase --> SupportTicketRepository
+ListSupportTicketsUseCase --> SupportTicketRepository
+ResolveSupportTicketUseCase --> SupportTicketRepository
+
+GenerateReportsUseCase ..> ListStudentsUseCase
+GenerateReportsUseCase ..> ListCoursesUseCase
+
+Main ..> InitialData
+Main ..> MainMenu
+
+@enduml

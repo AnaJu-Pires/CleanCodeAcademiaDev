@@ -17,7 +17,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Collections;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -65,6 +64,7 @@ class CreateEnrollStudentUseCaseTest {
         assertTrue(student.getEnrollments().contains(result));
         
         verify(enrollmentRepository, times(1)).save(any(Enrollment.class));
+        verify(studentRepository, times(1)).save(student);
     }
 
     @Test
@@ -96,7 +96,7 @@ class CreateEnrollStudentUseCaseTest {
     void shouldThrowExceptionWhenStudentAlreadyEnrolledInRepository() {
         when(studentRepository.findByEmail("john@email.com")).thenReturn(Optional.of(student));
         when(courseRepository.findByTitle("Java Masterclass")).thenReturn(Optional.of(course));
-        
+    
         Enrollment existingEnrollment = new Enrollment(student, course);
         when(enrollmentRepository.findByEmailandTitle("john@email.com", "Java Masterclass"))
                 .thenReturn(Optional.of(existingEnrollment));
@@ -125,28 +125,6 @@ class CreateEnrollStudentUseCaseTest {
             useCase.execute("john@email.com", "Java Masterclass");
         });
 
-        verify(enrollmentRepository, never()).save(any());
-    }
-
-    @Test
-    void shouldThrowExceptionWhenEnrollmentObjectIsNotFoundAfterEnroll() {
-        // Cenario: Mockamos o Student para simular um erro interno onde o enroll nao persiste na lista
-        Student mockedStudent = mock(Student.class);
-        
-        when(studentRepository.findByEmail("john@email.com")).thenReturn(Optional.of(mockedStudent));
-        when(courseRepository.findByTitle("Java Masterclass")).thenReturn(Optional.of(course));
-        when(enrollmentRepository.findByEmailandTitle(anyString(), anyString())).thenReturn(Optional.empty());
-
-        // Simulamos que o enroll roda sem erro
-        doNothing().when(mockedStudent).enroll(course);
-        // Mas simulamos que a lista volta vazia (o que causa o erro "Error creating enrollment object")
-        when(mockedStudent.getEnrollments()).thenReturn(Collections.emptyList());
-
-        BusinessException exception = assertThrows(BusinessException.class, () -> {
-            useCase.execute("john@email.com", "Java Masterclass");
-        });
-
-        assertEquals("Error creating enrollment object.", exception.getMessage());
         verify(enrollmentRepository, never()).save(any());
     }
 }

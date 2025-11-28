@@ -163,7 +163,7 @@ public class InitialData {
             }
             System.out.println("Done.");
 
-            System.out.println("\n✅ Initial data generated successfully!");
+            System.out.println("\nInitial data generated successfully!");
 
         } catch (Exception e) {
             System.err.println("Fatal error generating data: " + e.getMessage());

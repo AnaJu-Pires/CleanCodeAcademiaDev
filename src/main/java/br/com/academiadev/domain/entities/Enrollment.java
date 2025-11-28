@@ -40,8 +40,6 @@ public class Enrollment {
 
     public int getProgressPercentage() {
         int totalHours = course.getDurationHours();
-        if (totalHours == 0) return 0;
-        
         return (watchedHours * 100) / totalHours;
     }
 

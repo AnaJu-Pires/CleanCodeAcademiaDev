@@ -8,7 +8,6 @@ import br.com.academiadev.domain.entities.Enrollment;
 import br.com.academiadev.domain.entities.Student;
 import br.com.academiadev.domain.exceptions.BusinessException;
 
-
 public class CreateEnrollStudentUseCase {
 
     private final EnrollmentRepository enrollmentRepository;
@@ -34,13 +33,11 @@ public class CreateEnrollStudentUseCase {
             throw new BusinessException("Student with email " + email + " is already enrolled in course " + title);
         }
 
-        student.enroll(course);
+        Enrollment newEnrollment = student.enroll(course);
 
-        Enrollment newEnrollment = student.getEnrollments().stream()
-                .filter(e -> e.getCourse().getTitle().equals(title))
-                .findFirst()
-                .orElseThrow(() -> new BusinessException("Error creating enrollment object."));
+        enrollmentRepository.save(newEnrollment);
+        studentRepository.save(student);
 
-        return enrollmentRepository.save(newEnrollment);
+        return newEnrollment;
     }
 }

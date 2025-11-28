@@ -4,27 +4,24 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-
 import br.com.academiadev.application.repositories.EnrollmentRepository;
-
 import br.com.academiadev.domain.entities.Enrollment;
-
 
 public class EnrollmentRepositoryInMemory implements EnrollmentRepository {
 
     private final Map<String, Enrollment> database = new HashMap<>();
+
     @Override
     public Enrollment save(Enrollment enrollment) {
-        database.put(enrollment.getStudent().getEmail(), enrollment);
+        String compositeKey = enrollment.getStudent().getEmail() + "-" + enrollment.getCourse().getTitle();
+        database.put(compositeKey, enrollment);
         return enrollment;
     }
 
     @Override
     public Optional<Enrollment> findByEmailandTitle(String email, String title) {
-        return database.values().stream() 
-                .filter(e -> e.getStudent().getEmail().equalsIgnoreCase(email))
-                .filter(e -> e.getCourse().getTitle().equalsIgnoreCase(title))
-                .findFirst(); 
+        String compositeKey = email + "-" + title;
+        return Optional.ofNullable(database.get(compositeKey));
     }
 
     @Override

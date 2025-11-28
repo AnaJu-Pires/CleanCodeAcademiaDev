@@ -23,7 +23,7 @@ public class Student extends User {
         return "Student";
     }
 
-    public void enroll(Course course) {
+    public Enrollment enroll(Course course) {
         if (!course.isActive()) {
             throw new EnrollmentException("It is not possible to enroll in an inactive course.");
         }
@@ -37,7 +37,8 @@ public class Student extends User {
             throw new EnrollmentException("Enrollment limit reached for plan " + subscriptionPlan);
         }
         Enrollment newEnrollment = new Enrollment(this, course);
-        this.enrollments.add(newEnrollment);
+        enrollments.add(newEnrollment);
+        return newEnrollment;
     }
 
     public void changeSubscriptionPlan(SubscriptionPlan newPlan) {

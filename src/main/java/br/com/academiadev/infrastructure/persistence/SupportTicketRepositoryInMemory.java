@@ -1,27 +1,22 @@
 package br.com.academiadev.infrastructure.persistence;
 
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.stream.Collectors;
-
+import java.util.LinkedList;
+import java.util.List;
 import br.com.academiadev.application.repositories.SupportTicketRepository;
 import br.com.academiadev.domain.entities.SupportTicket;
 
 public class SupportTicketRepositoryInMemory implements SupportTicketRepository {
-    private final Map<String, SupportTicket> database = new HashMap<>();
+    
+    private final List<SupportTicket> database = new LinkedList<>();
 
     @Override
     public SupportTicket save(SupportTicket supportTicket) {
-        database.put(supportTicket.getTitle(), supportTicket);
+        database.add(supportTicket);
         return supportTicket;
     }
 
     @Override
     public Iterable<SupportTicket> findAllOrderedByCreation() {
-        return database.values().stream()
-            // Ordena pela data de criação (do mais antigo para o mais novo)
-            .sorted(Comparator.comparing(SupportTicket::getCreatedAt))
-            .collect(Collectors.toList());
+        return database; 
     }
 }
