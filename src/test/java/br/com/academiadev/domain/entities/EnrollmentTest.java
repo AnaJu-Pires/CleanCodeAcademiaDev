@@ -1,74 +1,98 @@
 package br.com.academiadev.domain.entities;
 
 import br.com.academiadev.domain.enums.DifficultyLevel;
+import br.com.academiadev.domain.enums.SubscriptionPlan;
 import br.com.academiadev.domain.exceptions.BusinessException;
 import br.com.academiadev.domain.exceptions.EnrollmentException;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class EnrollmentTest {
 
     @Test
-    void shouldThrowExceptionWhenCreatingEnrollmentWithNulls() {
-        Student student = mock(Student.class);
-        Course course = new Course("Java", "Desc", "Prof", 10, DifficultyLevel.BEGINNER);
+    void shouldCreateEnrollmentSuccessfully() {
+        Student student = new Student("John", "john@email.com", SubscriptionPlan.BASIC);
+        Course course = new Course("Java", "Description", "Instructor", 10, DifficultyLevel.BEGINNER);
+
+        Enrollment enrollment = new Enrollment(student, course);
+
+        assertNotNull(enrollment);
+        assertEquals(student, enrollment.getStudent());
+        assertEquals(course, enrollment.getCourse());
+        assertEquals(0, enrollment.getWatchedHours());
+        assertNotNull(enrollment.getEnrollmentDate());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenCreatingWithNulls() {
+        Student student = new Student("John", "john@email.com", SubscriptionPlan.BASIC);
+        Course course = new Course("Java", "Description", "Instructor", 10, DifficultyLevel.BEGINNER);
 
         assertThrows(BusinessException.class, () -> new Enrollment(null, course));
         assertThrows(BusinessException.class, () -> new Enrollment(student, null));
     }
 
     @Test
-    void shouldHandleCourseWithZeroDuration() {
-        Student student = mock(Student.class);
-        Course course = mock(Course.class);
-        when(course.getDurationHours()).thenReturn(0);
-
+    void shouldAddWatchedHoursSuccessfully() {
+        Student student = new Student("John", "john@email.com", SubscriptionPlan.BASIC);
+        Course course = new Course("Java", "Description", "Instructor", 10, DifficultyLevel.BEGINNER);
         Enrollment enrollment = new Enrollment(student, course);
 
-        assertEquals(0, enrollment.getProgressPercentage());
+        enrollment.addWatchedHours(5);
+
+        assertEquals(5, enrollment.getWatchedHours());
+        assertEquals(50, enrollment.getProgressPercentage());
+        assertFalse(enrollment.isCompleted());
     }
 
     @Test
-    void shouldAccumulateWatchedHoursCorrectly() {
-        Student student = mock(Student.class);
-        Course course = new Course("Java", "Desc", "Prof", 10, DifficultyLevel.BEGINNER); 
+    void shouldThrowExceptionWhenAddingNegativeHours() {
+        Student student = new Student("John", "john@email.com", SubscriptionPlan.BASIC);
+        Course course = new Course("Java", "Description", "Instructor", 10, DifficultyLevel.BEGINNER);
         Enrollment enrollment = new Enrollment(student, course);
 
-        enrollment.addWatchedHours(6);
-        assertEquals(6, enrollment.getWatchedHours());
-        assertEquals(60, enrollment.getProgressPercentage());
+        assertThrows(EnrollmentException.class, () -> enrollment.addWatchedHours(-1));
+    }
 
-        assertThrows(EnrollmentException.class, () -> {
-            enrollment.addWatchedHours(5);
-        });
+    @Test
+    void shouldThrowExceptionWhenHoursExceedDuration() {
+        Student student = new Student("John", "john@email.com", SubscriptionPlan.BASIC);
+        Course course = new Course("Java", "Description", "Instructor", 10, DifficultyLevel.BEGINNER);
+        Enrollment enrollment = new Enrollment(student, course);
 
-        assertEquals(6, enrollment.getWatchedHours());
 
-        enrollment.addWatchedHours(4);
+        assertThrows(EnrollmentException.class, () -> enrollment.addWatchedHours(11));
+    }
+
+    @Test
+    void shouldCompleteCourse() {
+        Student student = new Student("John", "john@email.com", SubscriptionPlan.BASIC);
+        Course course = new Course("Java", "Description", "Instructor", 10, DifficultyLevel.BEGINNER);
+        Enrollment enrollment = new Enrollment(student, course);
+
+        enrollment.addWatchedHours(10);
+
+        assertEquals(10, enrollment.getWatchedHours());
         assertEquals(100, enrollment.getProgressPercentage());
         assertTrue(enrollment.isCompleted());
     }
 
     @Test
-    void shouldThrowExceptionForNegativeHours() {
-        Enrollment enrollment = new Enrollment(mock(Student.class), new Course("A", "B", "C", 10, DifficultyLevel.BEGINNER));
-        
-        assertThrows(EnrollmentException.class, () -> {
-            enrollment.addWatchedHours(-1);
-        });
-    }
-
-    @Test
-    void shouldVerifyGetters() {
-        Student student = mock(Student.class);
-        Course course = new Course("Java", "Desc", "Prof", 10, DifficultyLevel.BEGINNER);
+    void shouldReturnCorrectToStringForCsv() {
+        Student student = new Student("John", "john@email.com", SubscriptionPlan.BASIC);
+        Course course = new Course("Java Basics", "Description", "Instructor", 20, DifficultyLevel.BEGINNER);
         Enrollment enrollment = new Enrollment(student, course);
 
-        assertNotNull(enrollment.getStudent());
-        assertNotNull(enrollment.getCourse());
-        assertNotNull(enrollment.getEnrollmentDate());
-        assertFalse(enrollment.isCompleted());
+        assertEquals("Java Basics (0%)", enrollment.toString());
+
+        enrollment.addWatchedHours(10);
+        assertEquals("Java Basics (50%)", enrollment.toString());
+
+
+        enrollment.addWatchedHours(10);
+        assertEquals("Java Basics (100%)", enrollment.toString());
     }
+    
+
 }

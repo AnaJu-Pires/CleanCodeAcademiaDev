@@ -2,15 +2,33 @@ package br.com.academiadev.infrastructure.ui;
 
 import java.util.Scanner;
 
+import br.com.academiadev.application.usecases.admins.SearchAdminUseCase;
+import br.com.academiadev.application.usecases.students.SearchStudentUseCase;
+import br.com.academiadev.domain.entities.Admin;
+import br.com.academiadev.domain.entities.Student;
+import br.com.academiadev.domain.exceptions.BusinessException;
+
 public class MainMenu {
 
     private final AdminMenu adminMenu;
+    private final StudentMenu studentMenu;
     private final RegisterMenu registerMenu;
+    
+    private final SearchStudentUseCase searchStudentUseCase;
+    private final SearchAdminUseCase searchAdminUseCase;
+    
     private final Scanner scanner;
 
-    public MainMenu(AdminMenu adminMenu, RegisterMenu registerMenu) {
+    public MainMenu(AdminMenu adminMenu, 
+                    RegisterMenu registerMenu, 
+                    StudentMenu studentMenu,
+                    SearchStudentUseCase searchStudentUseCase,
+                    SearchAdminUseCase searchAdminUseCase) {
         this.adminMenu = adminMenu;
         this.registerMenu = registerMenu;
+        this.studentMenu = studentMenu;
+        this.searchStudentUseCase = searchStudentUseCase;
+        this.searchAdminUseCase = searchAdminUseCase;
         this.scanner = new Scanner(System.in);
     }
 
@@ -27,12 +45,10 @@ public class MainMenu {
 
             switch (option) {
                 case "1":
-                    //pedir email se for de adm entra
-                    adminMenu.show();
+                    handleAdminLogin();
                     break;
                 case "2":
-                    //pedir email se for de estudante entra
-                    System.out.println("Student Menu is under construction.");
+                    handleStudentLogin();
                     break;
                 case "3":
                     registerMenu.show();
@@ -43,6 +59,48 @@ public class MainMenu {
                 default:
                     System.out.println("Invalid option.");
             }
+        }
+    }
+
+    private void handleAdminLogin() {
+        ConsoleUtils.printTitle("Admin Login");
+        ConsoleUtils.printCancelMessage();
+
+        System.out.print("Enter Admin Email: ");
+        String email = scanner.nextLine();
+
+        if (ConsoleUtils.isExit(email)) {
+            return;
+        }
+
+        try {
+            Admin admin = searchAdminUseCase.execute(email);
+            System.out.println("Welcome, Admin " + admin.getName() + "!");
+            adminMenu.show(email); 
+        } catch (BusinessException e) {
+            System.out.println("Access Denied: Admin email not found.");
+        }
+
+        
+    }
+
+    private void handleStudentLogin() {
+        ConsoleUtils.printTitle("Student Login");
+        ConsoleUtils.printCancelMessage();
+
+        System.out.print("Enter Student Email: ");
+        String email = scanner.nextLine();
+
+        if (ConsoleUtils.isExit(email)) {
+            return;
+        }
+
+        try {
+            Student student = searchStudentUseCase.execute(email);
+            System.out.println("Welcome, Student " + student.getName() + "!");
+            studentMenu.show(email); 
+        } catch (BusinessException e) {
+            System.out.println("Access Denied: Student email not found.");
         }
     }
 }

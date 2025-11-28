@@ -4,7 +4,14 @@ import br.com.academiadev.infrastructure.persistence.*;
 import br.com.academiadev.infrastructure.ui.*;
 import br.com.academiadev.application.usecases.admins.*;
 import br.com.academiadev.application.usecases.courses.*;
+import br.com.academiadev.application.usecases.enrollments.CreateEnrollStudentUseCase;
+import br.com.academiadev.application.usecases.enrollments.ListStudentEnrollmentsUseCase;
+import br.com.academiadev.application.usecases.enrollments.UpdateEnrollProgressUseCase;
+import br.com.academiadev.application.usecases.reports.GenerateReportsUseCase;
 import br.com.academiadev.application.usecases.students.*;
+import br.com.academiadev.application.usecases.supportTickets.ListSupportTicketsUseCase;
+import br.com.academiadev.application.usecases.supportTickets.RegisterSupportTicketUseCase;
+import br.com.academiadev.application.usecases.supportTickets.ResolveSupportTicketUseCase;
 
 public class Main {
     public static void main(String[] args) {
@@ -12,6 +19,8 @@ public class Main {
         var courseRepo = new CourseRepositoryInMemory();
         var studentRepo = new StudentRepositoryInMemory();
         var adminRepo = new AdminRepositoryInMemory();
+        var enrollmentRepo = new EnrollmentRepositoryInMemory();
+        var supportTicketRepo = new SupportTicketRepositoryInMemory();
 
 
         var createCourseUseCase = new CreateCourseUseCase(courseRepo);
@@ -28,9 +37,31 @@ public class Main {
 
         var registerAdminUseCase = new RegisterAdminUseCase(adminRepo);
         var listAdminsUseCase = new ListAdminsUseCase(adminRepo);
+        var searchAdminUseCase = new SearchAdminUseCase(adminRepo);
+
+        var enrollStudentUseCase = new CreateEnrollStudentUseCase(enrollmentRepo, studentRepo, courseRepo);
+        var listEnrollmentsUseCase = new ListStudentEnrollmentsUseCase(studentRepo);
+        var updateEnrollProgressUseCase = new UpdateEnrollProgressUseCase(enrollmentRepo);
+        var createEnrollStudentUseCase = new CreateEnrollStudentUseCase(enrollmentRepo, studentRepo, courseRepo);
+
+        var registerSupportTicketUseCase = new RegisterSupportTicketUseCase(supportTicketRepo, studentRepo, adminRepo);
+        var listSupportTicketsUseCase = new ListSupportTicketsUseCase(supportTicketRepo);
+        var resolveSupportTicketUseCase = new ResolveSupportTicketUseCase(supportTicketRepo);
+
+        var reportsUseCase = new GenerateReportsUseCase(listStudentsUseCase, listCoursesUseCase);
+        
 
 
-        var initialData = new InitialData(createCourseUseCase, inactivateCourseUseCase, registerStudentUseCase, registerAdminUseCase);
+        var initialData = new InitialData(
+    createCourseUseCase, 
+    inactivateCourseUseCase, 
+    registerStudentUseCase, 
+    registerAdminUseCase,
+    createEnrollStudentUseCase,    
+    updateEnrollProgressUseCase,   
+    registerSupportTicketUseCase,  
+    resolveSupportTicketUseCase    
+);
         initialData.populate();
 
 
@@ -53,13 +84,17 @@ public class Main {
             registerAdminUseCase,
             listAdminsUseCase);
 
-        var reportsMenu = new ReportsMenu();
+        var reportsMenu = new ReportsMenu(reportsUseCase);
 
         var registerMenu = new RegisterMenu(registerStudentUseCase);
+        
+        var SupportTicketMenu = new SupportTicketMenu(registerSupportTicketUseCase, listSupportTicketsUseCase, resolveSupportTicketUseCase);
 
-        var adminMenu = new AdminMenu(courseMenu, userManagementMenu, reportsMenu);
+        var adminMenu = new AdminMenu(courseMenu, userManagementMenu, reportsMenu, SupportTicketMenu);
 
-        var mainMenu = new MainMenu(adminMenu, registerMenu);
+        var studentMenu = new StudentMenu(enrollStudentUseCase, listCoursesUseCase, searchStudentUseCase, listEnrollmentsUseCase, updateEnrollProgressUseCase, SupportTicketMenu);
+
+        var mainMenu = new MainMenu(adminMenu, registerMenu, studentMenu, searchStudentUseCase, searchAdminUseCase);
 
 
 
